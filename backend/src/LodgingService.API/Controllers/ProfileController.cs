@@ -1,0 +1,35 @@
+using LodgingService.API.Extensions;
+using LodgingService.Application.Common;
+using LodgingService.Application.DTOs.Auth;
+using LodgingService.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace LodgingService.API.Controllers;
+
+[ApiController]
+[Route("api/v1/profile")]
+[Authorize]
+public class ProfileController(IAuthService auth) : ControllerBase
+{
+    [HttpGet]
+    public async Task<IActionResult> Get()
+    {
+        var result = await auth.GetProfileAsync(User.GetUserId());
+        return Ok(ApiResponse<UserDto>.Ok(result));
+    }
+
+    [HttpPut]
+    public async Task<IActionResult> Update(UpdateProfileDto dto)
+    {
+        var result = await auth.UpdateProfileAsync(User.GetUserId(), dto);
+        return Ok(ApiResponse<UserDto>.Ok(result));
+    }
+
+    [HttpPut("password")]
+    public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
+    {
+        await auth.ChangePasswordAsync(User.GetUserId(), dto);
+        return Ok(ApiResponse<object>.Ok(new { message = "Password changed." }));
+    }
+}

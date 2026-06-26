@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LodgingService.API/LodgingService.API.csproj" />
+    <Project Path="src/LodgingService.Application/LodgingService.Application.csproj" />
+    <Project Path="src/LodgingService.Domain/LodgingService.Domain.csproj" />
+    <Project Path="src/LodgingService.Infrastructure/LodgingService.Infrastructure.csproj" />
+  </Folder>
+</Solution>

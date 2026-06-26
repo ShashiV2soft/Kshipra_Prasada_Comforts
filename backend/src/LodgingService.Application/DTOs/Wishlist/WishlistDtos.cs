@@ -1,0 +1,12 @@
+namespace LodgingService.Application.DTOs.Wishlist;
+
+public class WishlistItemDto
+{
+    public Guid Id { get; set; }
+    public Guid RoomTypeId { get; set; }
+    public string RoomTypeName { get; set; } = string.Empty;
+    public string RoomTypeSlug { get; set; } = string.Empty;
+    public decimal PricePerNight { get; set; }
+    public string? FirstImageUrl { get; set; }
+    public DateTime AddedAt { get; set; }
+}

@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --color-navy: #1a3557;
+  --color-navy-dark: #122540;
+  --color-gold: #c9a84c;
+  --color-gold-light: #e2c06e;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #1f2937;
+  background-color: #f9fafb;
+}
+
+.btn-primary {
+  background-color: var(--color-navy);
+  color: white;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+.btn-primary:hover {
+  background-color: var(--color-navy-dark);
+}
+
+.btn-gold {
+  background-color: var(--color-gold);
+  color: white;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+.btn-gold:hover {
+  background-color: var(--color-gold-light);
+  color: #1f2937;
+}

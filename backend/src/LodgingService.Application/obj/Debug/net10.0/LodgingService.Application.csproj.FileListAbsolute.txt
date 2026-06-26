@@ -1,0 +1,15 @@
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\bin\Debug\net10.0\LodgingService.Application.deps.json
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\bin\Debug\net10.0\LodgingService.Application.dll
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\bin\Debug\net10.0\LodgingService.Application.pdb
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\bin\Debug\net10.0\LodgingService.Domain.dll
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\bin\Debug\net10.0\LodgingService.Domain.pdb
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\LodgingService.Application.csproj.AssemblyReference.cache
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\LodgingService.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\LodgingService.Application.AssemblyInfoInputs.cache
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\LodgingService.Application.AssemblyInfo.cs
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\LodgingService.Application.csproj.CoreCompileInputs.cache
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\LodgingS.781692EB.Up2Date
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\LodgingService.Application.dll
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\refint\LodgingService.Application.dll
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\LodgingService.Application.pdb
+C:\Users\ksupadhyaya\Lodging_Service_Onlinesystem\backend\src\LodgingService.Application\obj\Debug\net10.0\ref\LodgingService.Application.dll
