@@ -1,16 +1,49 @@
 using LodgingService.Domain.Entities;
 using LodgingService.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace LodgingService.Infrastructure.Data;
 
 public static class DbSeeder
 {
-    public static async Task SeedAsync(AppDbContext db, ILogger logger)
+    public static async Task SeedAsync(AppDbContext db, ILogger logger, IConfiguration config)
     {
-        await SeedAdminUserAsync(db, logger);
+        await SeedAdminUserAsync(db, logger, config);
         await SeedRoomTypesAsync(db, logger);
+    }
+
+    // Bootstrap password used only for the initial seed.
+    // Verification always uses the hash stored in the DB — this constant is never read at login time.
+    // Change via PUT /api/v1/profile/password after first login.
+    private const string InitialAdminPassword = "Admin@2026!";
+
+    private static async Task SeedAdminUserAsync(AppDbContext db, ILogger logger, IConfiguration config)
+    {
+        var adminEmail = config["Admin:Email"];
+
+        if (string.IsNullOrWhiteSpace(adminEmail))
+        {
+            logger.LogWarning("ADMIN_EMAIL not set — skipping admin seed. " +
+                              "Add it to .env (local) or as an Application Setting in Azure.");
+            return;
+        }
+
+        if (await db.Users.AnyAsync(u => u.Email == adminEmail)) return;
+
+        db.Users.Add(new User
+        {
+            Email         = adminEmail,
+            Username      = adminEmail,
+            FullName      = "Lodging Service Admin",
+            PasswordHash  = BCrypt.Net.BCrypt.HashPassword(InitialAdminPassword, workFactor: 12),
+            Role          = UserRole.Admin,
+            IsActive      = true,
+            EmailVerified = true,
+        });
+        await db.SaveChangesAsync();
+        logger.LogInformation("Seeded admin user: {Email}. Use the initial password to log in, then reset it.", adminEmail);
     }
 
     private static async Task SeedRoomTypesAsync(AppDbContext db, ILogger logger)
@@ -74,45 +107,45 @@ public static class DbSeeder
         db.RoomTypes.AddRange(doubleRoom, singleRoom, familyRoom, dormitory);
         await db.SaveChangesAsync();
 
-        // Seed 21 double rooms
+        // 21 double rooms
         var doubleRooms = Enumerable.Range(1, 21).Select(i => new Room
         {
-            RoomTypeId = doubleRoom.Id,
-            RoomName = $"Double {i:D2}",
-            RoomNumber = 100 + i,
-            ImageUrl = "/images/double-bed-room.jpg",
+            RoomTypeId  = doubleRoom.Id,
+            RoomName    = $"Double {i:D2}",
+            RoomNumber  = 100 + i,
+            ImageUrl    = "/images/double-bed-room.jpg",
             Description = $"Double Bed Room {100 + i} — comfortable stay for up to 2 guests."
         });
 
-        // Seed 12 single rooms
+        // 12 single rooms
         var singleRooms = Enumerable.Range(1, 12).Select(i => new Room
         {
-            RoomTypeId = singleRoom.Id,
-            RoomName = $"Single {i:D2}",
-            RoomNumber = 200 + i,
-            ImageUrl = "/images/single-bed-room.jpg",
+            RoomTypeId  = singleRoom.Id,
+            RoomName    = $"Single {i:D2}",
+            RoomNumber  = 200 + i,
+            ImageUrl    = "/images/single-bed-room.jpg",
             Description = $"Single Bed Room {200 + i} — cosy room for solo travellers."
         });
 
-        // Seed 5 family rooms
+        // 5 family rooms
         var familyRooms = Enumerable.Range(1, 5).Select(i => new Room
         {
-            RoomTypeId = familyRoom.Id,
-            RoomName = $"Family {i:D2}",
-            RoomNumber = 300 + i,
-            ImageUrl = "/images/family-room.jpg",
+            RoomTypeId  = familyRoom.Id,
+            RoomName    = $"Family {i:D2}",
+            RoomNumber  = 300 + i,
+            ImageUrl    = "/images/family-room.jpg",
             Description = $"Family Room {300 + i} — spacious room for up to 4 adults."
         });
 
-        // Seed 1 dormitory
-        var dormRooms = new[] { new Room
+        // 1 dormitory
+        Room[] dormRooms = [new Room
         {
-            RoomTypeId = dormitory.Id,
-            RoomName = "Dormitory 01",
-            RoomNumber = 401,
-            ImageUrl = "/images/dormitory-room.jpg",
+            RoomTypeId  = dormitory.Id,
+            RoomName    = "Dormitory 01",
+            RoomNumber  = 401,
+            ImageUrl    = "/images/dormitory-room.jpg",
             Description = "Shared dormitory with 8 bunk beds for group stays."
-        }};
+        }];
 
         db.Rooms.AddRange(doubleRooms);
         db.Rooms.AddRange(singleRooms);
@@ -121,24 +154,5 @@ public static class DbSeeder
         await db.SaveChangesAsync();
 
         logger.LogInformation("Seeded 4 room types: 21 double, 12 single, 5 family, 1 dormitory.");
-    }
-
-    private static async Task SeedAdminUserAsync(AppDbContext db, ILogger logger)
-    {
-        const string adminEmail = "admin@lodgingservice.com";
-        if (await db.Users.AnyAsync(u => u.Email == adminEmail)) return;
-
-        db.Users.Add(new User
-        {
-            Email = adminEmail,
-            Username = "admin",
-            FullName = "Lodging Service Admin",
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@2026!", workFactor: 12),
-            Role = UserRole.Admin,
-            IsActive = true,
-            EmailVerified = true,
-        });
-        await db.SaveChangesAsync();
-        logger.LogInformation("Seeded admin user: {Email} / Admin@2026!", adminEmail);
     }
 }
