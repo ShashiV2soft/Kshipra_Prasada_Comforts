@@ -194,6 +194,17 @@ export interface AdminRoom {
   notes?: string
 }
 
+export interface UnitStatus {
+  roomName: string
+  roomTypeName: string
+  isActive: boolean
+  isOccupied: boolean
+  guestName?: string
+  bookingNumber?: string
+  checkIn?: string
+  checkOut?: string
+}
+
 export interface DailyReport {
   date: string
   totalBookings: number
@@ -201,9 +212,14 @@ export interface DailyReport {
   checkedInBookings: number
   checkedOutBookings: number
   cancelledBookings: number
+  availableUnits: number
+  occupiedUnits: number
+  blockedUnits: number
   totalRevenue: number
   pendingRevenue: number
   occupancyRate: number
+  units: UnitStatus[]
+  bookings: AdminBooking[]
 }
 
 export interface AdminBooking {

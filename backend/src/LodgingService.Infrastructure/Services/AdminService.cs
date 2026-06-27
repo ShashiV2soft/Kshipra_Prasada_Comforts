@@ -35,23 +35,26 @@ public class AdminService(AppDbContext db) : IAdminService
 
         var rooms = await db.Rooms.Include(u => u.RoomType)
             .Include(u => u.BookingItems).ThenInclude(bi => bi.Booking).ThenInclude(b => b.User)
-            .Where(u => u.IsActive).ToListAsync();
+            .OrderBy(u => u.RoomType.SortOrder).ThenBy(u => u.RoomNumber)
+            .ToListAsync();
 
         var unitStatuses = rooms.Select(u =>
         {
-            var activeItem = u.BookingItems.FirstOrDefault(bi =>
+            var activeItem = u.IsActive ? u.BookingItems.FirstOrDefault(bi =>
                 bi.CheckIn <= date && bi.CheckOut > date &&
-                bi.Booking.Status != BookingStatus.Cancelled && bi.Booking.Status != BookingStatus.NoShow);
+                bi.Booking.Status != BookingStatus.Cancelled && bi.Booking.Status != BookingStatus.NoShow) : null;
             return new UnitStatusDto
             {
-                RoomName = u.RoomName, RoomTypeName = u.RoomType.Name, IsOccupied = activeItem is not null,
+                RoomName = u.RoomName, RoomTypeName = u.RoomType.Name,
+                IsActive = u.IsActive, IsOccupied = activeItem is not null,
                 GuestName = activeItem?.Booking.User?.FullName, BookingNumber = activeItem?.Booking.BookingNumber,
                 CheckIn = activeItem?.CheckIn, CheckOut = activeItem?.CheckOut,
             };
         }).ToList();
 
-        var totalUnits = unitStatuses.Count;
+        var activeUnits = unitStatuses.Count(u => u.IsActive);
         var occupiedUnits = unitStatuses.Count(u => u.IsOccupied);
+        var blockedUnits = unitStatuses.Count(u => !u.IsActive);
 
         return new DailyReportDto
         {
@@ -61,9 +64,12 @@ public class AdminService(AppDbContext db) : IAdminService
             CheckedInBookings = checkedInCount,
             CheckedOutBookings = checkedOutCount,
             CancelledBookings = cancelledCount,
+            AvailableUnits = activeUnits - occupiedUnits,
+            OccupiedUnits = occupiedUnits,
+            BlockedUnits = blockedUnits,
             TotalRevenue = totalRevenue,
             PendingRevenue = pendingRevenue,
-            OccupancyRate = totalUnits > 0 ? (decimal)occupiedUnits / totalUnits : 0,
+            OccupancyRate = activeUnits > 0 ? (decimal)occupiedUnits / activeUnits : 0,
             Bookings = newBookings.Select(MapAdminBooking).ToList(),
             Units = unitStatuses,
         };

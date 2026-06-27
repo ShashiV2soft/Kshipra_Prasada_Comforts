@@ -30,6 +30,9 @@ public class DailyReportDto
     public int CheckedInBookings { get; set; }
     public int CheckedOutBookings { get; set; }
     public int CancelledBookings { get; set; }
+    public int AvailableUnits { get; set; }
+    public int OccupiedUnits { get; set; }
+    public int BlockedUnits { get; set; }
     public decimal TotalRevenue { get; set; }
     public decimal PendingRevenue { get; set; }
     public decimal OccupancyRate { get; set; }
@@ -41,6 +44,7 @@ public class UnitStatusDto
 {
     public string RoomName { get; set; } = string.Empty;
     public string RoomTypeName { get; set; } = string.Empty;
+    public bool IsActive { get; set; }
     public bool IsOccupied { get; set; }
     public string? GuestName { get; set; }
     public string? BookingNumber { get; set; }
