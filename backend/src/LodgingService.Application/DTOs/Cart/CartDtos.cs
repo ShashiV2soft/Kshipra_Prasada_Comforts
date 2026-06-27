@@ -4,11 +4,10 @@ public class CartDto
 {
     public Guid Id { get; set; }
     public List<CartItemDto> Items { get; set; } = [];
-    public decimal SubTotal { get; set; }
-    public decimal TotalAmount { get; set; }
+    public decimal Subtotal { get; set; }
     public string? CouponCode { get; set; }
     public decimal DiscountAmount { get; set; }
-    public decimal FinalAmount { get; set; }
+    public decimal Total { get; set; }
 }
 
 public class CartItemDto
@@ -17,12 +16,13 @@ public class CartItemDto
     public Guid RoomTypeId { get; set; }
     public string RoomTypeName { get; set; } = string.Empty;
     public string RoomTypeSlug { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
     public DateOnly CheckIn { get; set; }
     public DateOnly CheckOut { get; set; }
     public int Nights { get; set; }
     public int Guests { get; set; }
     public decimal PricePerNight { get; set; }
-    public decimal TotalAmount { get; set; }
+    public decimal Subtotal { get; set; }
 }
 
 public class AddCartItemDto

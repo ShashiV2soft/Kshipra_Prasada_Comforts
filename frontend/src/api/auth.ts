@@ -13,5 +13,6 @@ export const authApi = {
   resetPassword: (data: { email: string; otp: string; newPassword: string }) => apiClient.post('/auth/reset-password', data),
   getProfile: () => apiClient.get<{ data: User }>('/profile').then(r => r.data.data),
   updateProfile: (data: { firstName: string; lastName: string; phone?: string }) => apiClient.put<{ data: User }>('/profile', data).then(r => r.data.data),
-  changePassword: (data: { currentPassword: string; newPassword: string }) => apiClient.put('/profile/password', data),
+  requestChangePasswordOtp: () => apiClient.post('/profile/password/request-otp'),
+  changePassword: (data: { currentPassword: string; newPassword: string; otp: string }) => apiClient.put('/profile/password', data),
 }

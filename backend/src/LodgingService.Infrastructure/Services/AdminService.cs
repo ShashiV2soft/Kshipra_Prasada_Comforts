@@ -18,13 +18,20 @@ public class AdminService(AppDbContext db) : IAdminService
             .Include(b => b.Payments).ThenInclude(p => p.Refunds)
             .Where(b => DateOnly.FromDateTime(b.CreatedAt) == date).ToListAsync();
 
-        var checkIns = await db.BookingItems.CountAsync(bi => bi.CheckIn == date &&
+        var checkedInCount = await db.BookingItems.CountAsync(bi => bi.CheckIn == date &&
             bi.Booking.Status != BookingStatus.Cancelled && bi.Booking.Status != BookingStatus.NoShow);
-        var checkOuts = await db.BookingItems.CountAsync(bi => bi.CheckOut == date &&
+        var checkedOutCount = await db.BookingItems.CountAsync(bi => bi.CheckOut == date &&
             bi.Booking.Status != BookingStatus.Cancelled && bi.Booking.Status != BookingStatus.NoShow);
-        var cancellations = await db.Bookings.CountAsync(b => b.CancelledAt.HasValue && DateOnly.FromDateTime(b.CancelledAt.Value) == date);
-        var revenue = await db.Payments.Where(p => p.Status == PaymentStatus.Captured && DateOnly.FromDateTime(p.UpdatedAt) == date)
+        var cancelledCount = await db.Bookings.CountAsync(b => b.CancelledAt.HasValue && DateOnly.FromDateTime(b.CancelledAt.Value) == date);
+        var confirmedCount = await db.Bookings.CountAsync(b => DateOnly.FromDateTime(b.CreatedAt) == date && b.Status == BookingStatus.Confirmed);
+
+        var totalRevenue = await db.Payments
+            .Where(p => p.Status == PaymentStatus.Captured && DateOnly.FromDateTime(p.UpdatedAt) == date)
             .SumAsync(p => (decimal?)p.AmountPaise / 100m) ?? 0;
+
+        var pendingRevenue = await db.Bookings
+            .Where(b => DateOnly.FromDateTime(b.CreatedAt) == date && b.Status == BookingStatus.Pending)
+            .SumAsync(b => (decimal?)b.FinalAmount) ?? 0;
 
         var rooms = await db.Rooms.Include(u => u.RoomType)
             .Include(u => u.BookingItems).ThenInclude(bi => bi.Booking).ThenInclude(b => b.User)
@@ -43,12 +50,22 @@ public class AdminService(AppDbContext db) : IAdminService
             };
         }).ToList();
 
+        var totalUnits = unitStatuses.Count;
+        var occupiedUnits = unitStatuses.Count(u => u.IsOccupied);
+
         return new DailyReportDto
         {
-            Date = date, NewBookings = newBookings.Count, CheckIns = checkIns, CheckOuts = checkOuts,
-            Cancellations = cancellations, Revenue = revenue,
-            OccupiedUnits = unitStatuses.Count(u => u.IsOccupied), TotalUnits = unitStatuses.Count,
-            Bookings = newBookings.Select(MapAdminBooking).ToList(), Units = unitStatuses,
+            Date = date,
+            TotalBookings = newBookings.Count,
+            ConfirmedBookings = confirmedCount,
+            CheckedInBookings = checkedInCount,
+            CheckedOutBookings = checkedOutCount,
+            CancelledBookings = cancelledCount,
+            TotalRevenue = totalRevenue,
+            PendingRevenue = pendingRevenue,
+            OccupancyRate = totalUnits > 0 ? (decimal)occupiedUnits / totalUnits : 0,
+            Bookings = newBookings.Select(MapAdminBooking).ToList(),
+            Units = unitStatuses,
         };
     }
 
@@ -132,21 +149,40 @@ public class AdminService(AppDbContext db) : IAdminService
     private static AdminBookingDto MapAdminBooking(Domain.Entities.Booking b)
     {
         var payment = b.Payments.OrderByDescending(p => p.CreatedAt).FirstOrDefault();
+        var checkIn = b.Items.Any() ? b.Items.Min(i => i.CheckIn) : default;
+        var checkOut = b.Items.Any() ? b.Items.Max(i => i.CheckOut) : default;
         return new AdminBookingDto
         {
-            Id = b.Id, BookingNumber = b.BookingNumber, UserFullName = b.User?.FullName ?? "Unknown",
-            UserEmail = b.User?.Email ?? string.Empty, Status = b.Status,
-            TotalAmount = b.TotalAmount, TaxAmount = b.TaxAmount, FinalAmount = b.FinalAmount,
-            CreatedAt = b.CreatedAt, CancelledAt = b.CancelledAt, CancellationReason = b.CancellationReason,
+            Id = b.Id,
+            BookingNumber = b.BookingNumber,
+            GuestName = b.User?.FullName ?? "Unknown",
+            GuestEmail = b.User?.Email ?? string.Empty,
+            Status = b.Status,
+            PaymentStatus = payment?.Status.ToString() ?? "Pending",
+            Total = b.FinalAmount,
+            ItemCount = b.Items.Count,
+            CheckIn = checkIn,
+            CheckOut = checkOut,
+            CreatedAt = b.CreatedAt,
+            CancelledAt = b.CancelledAt,
+            CancellationReason = b.CancellationReason,
             Items = b.Items.Select(i => new BookingItemDto
             {
-                Id = i.Id, RoomTypeName = i.RoomType?.Name ?? string.Empty, RoomName = i.Room?.RoomName ?? string.Empty,
-                CheckIn = i.CheckIn, CheckOut = i.CheckOut, Nights = i.Nights,
-                Guests = i.Guests, PricePerNight = i.PricePerNight, TotalAmount = i.TotalAmount,
+                Id = i.Id,
+                RoomTypeName = i.RoomType?.Name ?? string.Empty,
+                RoomName = i.Room?.RoomName ?? string.Empty,
+                CheckIn = i.CheckIn,
+                CheckOut = i.CheckOut,
+                Nights = i.Nights,
+                Guests = i.Guests,
+                PricePerNight = i.PricePerNight,
+                Subtotal = i.TotalAmount,
             }).ToList(),
             Payment = payment is null ? null : new PaymentSummaryDto
             {
-                Id = payment.Id, Status = payment.Status.ToString(), AmountRupees = payment.AmountPaise / 100m,
+                Id = payment.Id,
+                Status = payment.Status.ToString(),
+                AmountRupees = payment.AmountPaise / 100m,
                 PaymentMethod = payment.PaymentMethod,
                 Refund = payment.Refunds.FirstOrDefault() is { } r
                     ? new RefundSummaryDto { Status = r.Status.ToString(), AmountRupees = r.AmountPaise / 100m, Percentage = r.Percentage } : null,

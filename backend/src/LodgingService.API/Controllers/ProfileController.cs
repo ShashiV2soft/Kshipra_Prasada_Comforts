@@ -26,6 +26,13 @@ public class ProfileController(IAuthService auth) : ControllerBase
         return Ok(ApiResponse<UserDto>.Ok(result));
     }
 
+    [HttpPost("password/request-otp")]
+    public async Task<IActionResult> RequestChangePasswordOtp()
+    {
+        await auth.RequestChangePasswordOtpAsync(User.GetUserId());
+        return Ok(ApiResponse<object>.Ok(new { message = "OTP sent to your email." }));
+    }
+
     [HttpPut("password")]
     public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
     {

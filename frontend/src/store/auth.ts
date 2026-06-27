@@ -34,6 +34,6 @@ export const useAuthStore = create<AuthState>()(
         }
       },
     }),
-    { name: 'lodging-auth', partialize: (s) => ({ user: s.user, accessToken: s.accessToken, refreshToken: s.refreshToken }) }
+    { name: 'lodging-auth', partialize: (s) => ({ user: s.user, accessToken: s.accessToken, refreshToken: s.refreshToken, isAuthenticated: s.isAuthenticated, isAdmin: s.isAdmin }) }
   )
 )

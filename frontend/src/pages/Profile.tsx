@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -14,9 +15,10 @@ const profileSchema = z.object({
 })
 
 const passwordSchema = z.object({
-  currentPassword: z.string().min(1),
+  currentPassword: z.string().min(1, 'Required'),
   newPassword: z.string().min(8, 'At least 8 characters'),
   confirmPassword: z.string(),
+  otp: z.string().length(6, 'OTP must be 6 digits'),
 }).refine(d => d.newPassword === d.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] })
 
 type ProfileForm = z.infer<typeof profileSchema>
@@ -24,6 +26,7 @@ type PasswordForm = z.infer<typeof passwordSchema>
 
 export default function Profile() {
   const { user, setUser } = useAuthStore()
+  const [otpSent, setOtpSent] = useState(false)
 
   const { register: regProfile, handleSubmit: hsProfile, formState: { errors: pErr } } = useForm<ProfileForm>({
     resolver: zodResolver(profileSchema),
@@ -40,9 +43,15 @@ export default function Profile() {
     onError: (e: any) => toast.error(e.response?.data?.error?.message ?? 'Update failed'),
   })
 
+  const otpMutation = useMutation({
+    mutationFn: authApi.requestChangePasswordOtp,
+    onSuccess: () => { setOtpSent(true); toast.success('OTP sent to your email!') },
+    onError: (e: any) => toast.error(e.response?.data?.error?.message ?? 'Failed to send OTP'),
+  })
+
   const passwordMutation = useMutation({
     mutationFn: authApi.changePassword,
-    onSuccess: () => { resetPass(); toast.success('Password changed!') },
+    onSuccess: () => { resetPass(); setOtpSent(false); toast.success('Password changed!') },
     onError: (e: any) => toast.error(e.response?.data?.error?.message ?? 'Password change failed'),
   })
 
@@ -83,8 +92,10 @@ export default function Profile() {
         </div>
 
         <div className="bg-white rounded-xl shadow-sm p-6">
-          <h2 className="font-semibold text-gray-700 mb-4">Change Password</h2>
-          <form onSubmit={hsPass(d => passwordMutation.mutate({ currentPassword: d.currentPassword, newPassword: d.newPassword }))} className="space-y-4">
+          <h2 className="font-semibold text-gray-700 mb-1">Change Password</h2>
+          <p className="text-xs text-gray-400 mb-4">An OTP will be sent to your registered email to verify your identity.</p>
+
+          <form onSubmit={hsPass(d => passwordMutation.mutate({ currentPassword: d.currentPassword, newPassword: d.newPassword, otp: d.otp }))} className="space-y-4">
             <div>
               <label className="block text-sm text-gray-600 mb-1">Current Password</label>
               <input type="password" {...regPass('currentPassword')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a3557]" />
@@ -96,12 +107,40 @@ export default function Profile() {
               {pwErr.newPassword && <p className="text-red-500 text-xs mt-1">{pwErr.newPassword.message}</p>}
             </div>
             <div>
-              <label className="block text-sm text-gray-600 mb-1">Confirm Password</label>
+              <label className="block text-sm text-gray-600 mb-1">Confirm New Password</label>
               <input type="password" {...regPass('confirmPassword')} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a3557]" />
               {pwErr.confirmPassword && <p className="text-red-500 text-xs mt-1">{pwErr.confirmPassword.message}</p>}
             </div>
-            <button type="submit" disabled={passwordMutation.isPending}
-              className="bg-[#1a3557] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#122540] transition-colors disabled:opacity-50">
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-sm text-gray-600">OTP</label>
+                <button
+                  type="button"
+                  onClick={() => otpMutation.mutate()}
+                  disabled={otpMutation.isPending}
+                  className="text-xs text-[#1a3557] font-medium hover:underline disabled:opacity-50"
+                >
+                  {otpMutation.isPending ? 'Sending...' : otpSent ? 'Resend OTP' : 'Send OTP to email'}
+                </button>
+              </div>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="Enter 6-digit OTP"
+                {...regPass('otp')}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a3557] tracking-widest"
+              />
+              {pwErr.otp && <p className="text-red-500 text-xs mt-1">{pwErr.otp.message}</p>}
+              {otpSent && <p className="text-green-600 text-xs mt-1">OTP sent! Check your email. Valid for 15 minutes.</p>}
+            </div>
+
+            <button
+              type="submit"
+              disabled={passwordMutation.isPending || !otpSent}
+              className="bg-[#1a3557] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#122540] transition-colors disabled:opacity-50"
+            >
               {passwordMutation.isPending ? 'Changing...' : 'Change Password'}
             </button>
           </form>

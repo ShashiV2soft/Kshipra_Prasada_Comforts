@@ -1,3 +1,4 @@
+import { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/auth'
 import { authApi } from '../api/auth'
@@ -6,8 +7,21 @@ import toast from 'react-hot-toast'
 export default function Navbar() {
   const { isAuthenticated, isAdmin, user, clearAuth } = useAuthStore()
   const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   const handleLogout = async () => {
+    setMenuOpen(false)
     try { await authApi.logout() } catch {}
     clearAuth()
     toast.success('Logged out')
@@ -15,7 +29,7 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="bg-[#1a3557] text-white shadow-lg">
+    <nav className="bg-[#1a3557] text-white shadow-lg relative z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2">
@@ -32,18 +46,23 @@ export default function Navbar() {
                 {isAdmin && (
                   <Link to="/admin" className="text-[#c9a84c] font-medium text-sm hover:text-[#e2c06e] transition-colors">Admin</Link>
                 )}
-                <div className="relative group">
-                  <button className="flex items-center gap-1 hover:text-[#c9a84c] transition-colors text-sm">
+                <div className="relative" ref={menuRef}>
+                  <button
+                    onClick={() => setMenuOpen(prev => !prev)}
+                    className="flex items-center gap-1 hover:text-[#c9a84c] transition-colors text-sm"
+                  >
                     <span>{user?.firstName}</span>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </button>
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 invisible group-hover:visible text-gray-700">
-                    <Link to="/profile" className="block px-4 py-2 text-sm hover:bg-gray-50">Profile</Link>
-                    <Link to="/wishlist" className="block px-4 py-2 text-sm hover:bg-gray-50">Wishlist</Link>
-                    <button onClick={handleLogout} className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-50 text-red-600">Logout</button>
-                  </div>
+                  {menuOpen && (
+                    <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-xl py-1 text-gray-700 z-50">
+                      <Link to="/profile" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-sm hover:bg-gray-50">Profile</Link>
+                      <Link to="/wishlist" onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-sm hover:bg-gray-50">Wishlist</Link>
+                      <button onClick={handleLogout} className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-50 text-red-600">Logout</button>
+                    </div>
+                  )}
                 </div>
               </>
             ) : (

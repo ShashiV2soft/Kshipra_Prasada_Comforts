@@ -7,6 +7,7 @@ public class WishlistItemDto
     public string RoomTypeName { get; set; } = string.Empty;
     public string RoomTypeSlug { get; set; } = string.Empty;
     public decimal PricePerNight { get; set; }
-    public string? FirstImageUrl { get; set; }
+    public int MaxGuests { get; set; }
+    public string? ImageUrl { get; set; }
     public DateTime AddedAt { get; set; }
 }

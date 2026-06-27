@@ -6,14 +6,20 @@ interface Props {
 }
 
 export default function ProtectedRoute({ adminOnly = false }: Props) {
-  const { isAuthenticated, isAdmin } = useAuthStore()
+  const { isAuthenticated, isAdmin, accessToken, user } = useAuthStore()
   const location = useLocation()
 
-  if (!isAuthenticated) {
+  // accessToken + user are persisted to localStorage and restored synchronously on load.
+  // isAuthenticated is only set by initAuth() which runs in a useEffect (after first render).
+  // Checking either avoids the race condition that caused protected pages to redirect to /login.
+  const authenticated = isAuthenticated || (!!accessToken && !!user)
+  const admin = isAdmin || (!!user && user.role === 'Admin')
+
+  if (!authenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
-  if (adminOnly && !isAdmin) {
+  if (adminOnly && !admin) {
     return <Navigate to="/" replace />
   }
 

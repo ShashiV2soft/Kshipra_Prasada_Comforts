@@ -7,9 +7,15 @@ public class BookingDto
     public Guid Id { get; set; }
     public string BookingNumber { get; set; } = string.Empty;
     public BookingStatus Status { get; set; }
-    public decimal TotalAmount { get; set; }
+    public string PaymentStatus { get; set; } = "Pending";
+    public string GuestName { get; set; } = string.Empty;
+    public string GuestEmail { get; set; } = string.Empty;
+    public DateOnly CheckIn { get; set; }
+    public DateOnly CheckOut { get; set; }
+    public decimal Subtotal { get; set; }
+    public decimal DiscountAmount { get; set; }
+    public decimal Total { get; set; }
     public decimal TaxAmount { get; set; }
-    public decimal FinalAmount { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? CancelledAt { get; set; }
     public string? CancellationReason { get; set; }
@@ -27,7 +33,7 @@ public class BookingItemDto
     public int Nights { get; set; }
     public int Guests { get; set; }
     public decimal PricePerNight { get; set; }
-    public decimal TotalAmount { get; set; }
+    public decimal Subtotal { get; set; }
 }
 
 public class PaymentSummaryDto

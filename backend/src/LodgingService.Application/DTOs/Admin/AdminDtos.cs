@@ -7,12 +7,14 @@ public class AdminBookingDto
 {
     public Guid Id { get; set; }
     public string BookingNumber { get; set; } = string.Empty;
-    public string UserFullName { get; set; } = string.Empty;
-    public string UserEmail { get; set; } = string.Empty;
+    public string GuestName { get; set; } = string.Empty;
+    public string GuestEmail { get; set; } = string.Empty;
     public BookingStatus Status { get; set; }
-    public decimal TotalAmount { get; set; }
-    public decimal TaxAmount { get; set; }
-    public decimal FinalAmount { get; set; }
+    public string PaymentStatus { get; set; } = "Pending";
+    public decimal Total { get; set; }
+    public int ItemCount { get; set; }
+    public DateOnly CheckIn { get; set; }
+    public DateOnly CheckOut { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? CancelledAt { get; set; }
     public string? CancellationReason { get; set; }
@@ -23,13 +25,14 @@ public class AdminBookingDto
 public class DailyReportDto
 {
     public DateOnly Date { get; set; }
-    public int NewBookings { get; set; }
-    public int CheckIns { get; set; }
-    public int CheckOuts { get; set; }
-    public int Cancellations { get; set; }
-    public decimal Revenue { get; set; }
-    public int OccupiedUnits { get; set; }
-    public int TotalUnits { get; set; }
+    public int TotalBookings { get; set; }
+    public int ConfirmedBookings { get; set; }
+    public int CheckedInBookings { get; set; }
+    public int CheckedOutBookings { get; set; }
+    public int CancelledBookings { get; set; }
+    public decimal TotalRevenue { get; set; }
+    public decimal PendingRevenue { get; set; }
+    public decimal OccupancyRate { get; set; }
     public List<AdminBookingDto> Bookings { get; set; } = [];
     public List<UnitStatusDto> Units { get; set; } = [];
 }

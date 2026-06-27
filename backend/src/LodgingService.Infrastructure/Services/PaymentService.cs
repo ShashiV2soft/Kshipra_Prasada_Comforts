@@ -133,8 +133,8 @@ public class PaymentService(AppDbContext db, IConfiguration config, IEmailServic
         return new BookingDto
         {
             Id = b.Id, BookingNumber = b.BookingNumber, Status = b.Status,
-            TotalAmount = b.TotalAmount, TaxAmount = b.TaxAmount, FinalAmount = b.FinalAmount, CreatedAt = b.CreatedAt,
-            Items = b.Items.Select(i => new BookingItemDto { Id = i.Id, RoomTypeName = i.RoomType.Name, RoomName = i.Room.RoomName, CheckIn = i.CheckIn, CheckOut = i.CheckOut, Nights = i.Nights, Guests = i.Guests, PricePerNight = i.PricePerNight, TotalAmount = i.TotalAmount }).ToList(),
+            Subtotal = b.TotalAmount, TaxAmount = b.TaxAmount, Total = b.FinalAmount, CreatedAt = b.CreatedAt,
+            Items = b.Items.Select(i => new BookingItemDto { Id = i.Id, RoomTypeName = i.RoomType.Name, RoomName = i.Room.RoomName, CheckIn = i.CheckIn, CheckOut = i.CheckOut, Nights = i.Nights, Guests = i.Guests, PricePerNight = i.PricePerNight, Subtotal = i.TotalAmount }).ToList(),
             Payment = payment is null ? null : new PaymentSummaryDto { Id = payment.Id, Status = payment.Status.ToString(), AmountRupees = payment.AmountPaise / 100m }
         };
     }

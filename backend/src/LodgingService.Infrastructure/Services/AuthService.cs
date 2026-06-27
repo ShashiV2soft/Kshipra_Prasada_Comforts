@@ -113,12 +113,33 @@ public class AuthService(AppDbContext db, TokenService tokenService, IEmailServi
         return MapToDto(user);
     }
 
+    public async Task RequestChangePasswordOtpAsync(Guid userId)
+    {
+        var user = await db.Users.FindAsync(userId) ?? throw new KeyNotFoundException("User not found.");
+        var otp = Random.Shared.Next(100_000, 1_000_000).ToString();
+        user.PasswordResetCode = HashOtp(otp);
+        user.PasswordResetCodeExpiry = DateTime.UtcNow.AddMinutes(15);
+        await db.SaveChangesAsync();
+        _ = emailService.SendPasswordResetOtpAsync(user.Email, user.FullName, otp);
+    }
+
     public async Task ChangePasswordAsync(Guid userId, ChangePasswordDto dto)
     {
         var user = await db.Users.FindAsync(userId) ?? throw new KeyNotFoundException("User not found.");
         if (!BCrypt.Net.BCrypt.Verify(dto.CurrentPassword, user.PasswordHash))
             throw new UnauthorizedAccessException("Current password is incorrect.");
+        if (user.PasswordResetCode is null || user.PasswordResetCodeExpiry is null)
+            throw new InvalidOperationException("No OTP requested. Please request an OTP first.");
+        if (user.PasswordResetCodeExpiry < DateTime.UtcNow)
+            throw new InvalidOperationException("OTP has expired. Please request a new one.");
+        var expectedHash = Encoding.UTF8.GetBytes(HashOtp(dto.Otp));
+        var actualHash   = Encoding.UTF8.GetBytes(user.PasswordResetCode);
+        if (expectedHash.Length != actualHash.Length ||
+            !CryptographicOperations.FixedTimeEquals(expectedHash, actualHash))
+            throw new UnauthorizedAccessException("Invalid OTP.");
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword, workFactor: 12);
+        user.PasswordResetCode = null;
+        user.PasswordResetCodeExpiry = null;
         await db.SaveChangesAsync();
     }
 

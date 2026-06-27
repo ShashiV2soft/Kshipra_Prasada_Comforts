@@ -141,26 +141,49 @@ public class BookingService(AppDbContext db, IEmailService emailService) : IBook
     private async Task<BookingDto> LoadBookingDtoAsync(Guid bookingId)
     {
         var b = await db.Bookings
+            .Include(x => x.User)
             .Include(x => x.Items).ThenInclude(i => i.RoomType)
             .Include(x => x.Items).ThenInclude(i => i.Room)
             .Include(x => x.Payments).ThenInclude(p => p.Refunds)
             .FirstAsync(x => x.Id == bookingId);
         var payment = b.Payments.OrderByDescending(p => p.CreatedAt).FirstOrDefault();
+        var checkIn = b.Items.Any() ? b.Items.Min(i => i.CheckIn) : default;
+        var checkOut = b.Items.Any() ? b.Items.Max(i => i.CheckOut) : default;
         return new BookingDto
         {
-            Id = b.Id, BookingNumber = b.BookingNumber, Status = b.Status,
-            TotalAmount = b.TotalAmount, TaxAmount = b.TaxAmount, FinalAmount = b.FinalAmount,
-            CreatedAt = b.CreatedAt, CancelledAt = b.CancelledAt, CancellationReason = b.CancellationReason,
+            Id = b.Id,
+            BookingNumber = b.BookingNumber,
+            Status = b.Status,
+            PaymentStatus = payment?.Status.ToString() ?? "Pending",
+            GuestName = b.User?.FullName ?? string.Empty,
+            GuestEmail = b.User?.Email ?? string.Empty,
+            CheckIn = checkIn,
+            CheckOut = checkOut,
+            Subtotal = b.TotalAmount,
+            DiscountAmount = Math.Max(0, b.TotalAmount - b.FinalAmount),
+            Total = b.FinalAmount,
+            TaxAmount = b.TaxAmount,
+            CreatedAt = b.CreatedAt,
+            CancelledAt = b.CancelledAt,
+            CancellationReason = b.CancellationReason,
             Items = b.Items.Select(i => new BookingItemDto
             {
-                Id = i.Id, RoomTypeName = i.RoomType.Name, RoomName = i.Room.RoomName,
-                CheckIn = i.CheckIn, CheckOut = i.CheckOut, Nights = i.Nights,
-                Guests = i.Guests, PricePerNight = i.PricePerNight, TotalAmount = i.TotalAmount
+                Id = i.Id,
+                RoomTypeName = i.RoomType.Name,
+                RoomName = i.Room.RoomName,
+                CheckIn = i.CheckIn,
+                CheckOut = i.CheckOut,
+                Nights = i.Nights,
+                Guests = i.Guests,
+                PricePerNight = i.PricePerNight,
+                Subtotal = i.TotalAmount
             }).ToList(),
             Payment = payment is null ? null : new PaymentSummaryDto
             {
-                Id = payment.Id, Status = payment.Status.ToString(),
-                AmountRupees = payment.AmountPaise / 100m, PaymentMethod = payment.PaymentMethod,
+                Id = payment.Id,
+                Status = payment.Status.ToString(),
+                AmountRupees = payment.AmountPaise / 100m,
+                PaymentMethod = payment.PaymentMethod,
                 Refund = payment.Refunds.FirstOrDefault() is { } r
                     ? new RefundSummaryDto { Status = r.Status.ToString(), AmountRupees = r.AmountPaise / 100m, Percentage = r.Percentage } : null
             }

@@ -23,7 +23,7 @@ export default function RoomDetail() {
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
   const qc = useQueryClient()
-  const { isAuthenticated } = useAuthStore()
+  const { isAuthenticated, accessToken, user: authUser } = useAuthStore()
   const [activeImage, setActiveImage] = useState(0)
 
   const { data: room, isLoading } = useQuery({
@@ -57,7 +57,7 @@ export default function RoomDetail() {
   })
 
   const onSubmit = (data: AddToCartForm) => {
-    if (!isAuthenticated) { navigate('/login'); return }
+    if (!isAuthenticated && !(accessToken && authUser)) { navigate('/login'); return }
     addMutation.mutate(data)
   }
 

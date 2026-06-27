@@ -75,7 +75,10 @@ if (string.IsNullOrWhiteSpace(jwtKey))
         "or as an Application Setting in Azure App Service (production).");
 
 // ── 5. Services ───────────────────────────────────────────────────────────────────────────
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(opts =>
+        opts.JsonSerializerOptions.Converters.Add(
+            new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

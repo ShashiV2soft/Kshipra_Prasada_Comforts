@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { roomsApi } from '../api/rooms'
+import { wishlistApi } from '../api/wishlist'
+import { useAuthStore } from '../store/auth'
 import Navbar from '../components/Navbar'
 import RoomCard from '../components/RoomCard'
 
@@ -10,6 +12,25 @@ export default function Rooms() {
   const [maxPrice, setMaxPrice] = useState('')
   const [sortBy, setSortBy] = useState('sort')
   const [page, setPage] = useState(1)
+
+  const { accessToken, user } = useAuthStore()
+  const isLoggedIn = !!(accessToken && user)
+  const queryClient = useQueryClient()
+
+  const { data: wishlistItems = [] } = useQuery({
+    queryKey: ['wishlist'],
+    queryFn: wishlistApi.get,
+    enabled: isLoggedIn,
+  })
+  const wishlistedIds = new Set(wishlistItems.map(w => w.roomTypeId))
+
+  const wishlistToggle = useMutation({
+    mutationFn: async (roomTypeId: string) => {
+      if (wishlistedIds.has(roomTypeId)) await wishlistApi.remove(roomTypeId)
+      else await wishlistApi.add(roomTypeId)
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['wishlist'] }),
+  })
 
   const { data, isLoading } = useQuery({
     queryKey: ['rooms', search, maxGuests, maxPrice, sortBy, page],
@@ -90,7 +111,15 @@ export default function Rooms() {
           <>
             <p className="text-gray-500 text-sm mb-4">{data.totalCount} room type{data.totalCount !== 1 ? 's' : ''} found</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {data.items.map(room => <RoomCard key={room.id} room={room} />)}
+              {data.items.map(room => (
+                <RoomCard
+                  key={room.id}
+                  room={room}
+                  showWishlist={isLoggedIn}
+                  isWishlisted={wishlistedIds.has(room.id)}
+                  onWishlistToggle={id => wishlistToggle.mutate(id)}
+                />
+              ))}
             </div>
             {data.totalPages > 1 && (
               <div className="flex justify-center gap-2 mt-8">

@@ -134,11 +134,10 @@ public class CartService(AppDbContext db) : ICartService
         {
             Id = c.Id,
             Items = c.Items.Select(i => MapItemToDto(i, i.RoomType)).ToList(),
-            SubTotal = subTotal,
-            TotalAmount = subTotal,
+            Subtotal = subTotal,
             CouponCode = coupon?.Code ?? c.AppliedCouponCode,
             DiscountAmount = discount,
-            FinalAmount = Math.Round(subTotal - discount, 2)
+            Total = Math.Round(subTotal - discount, 2)
         };
     }
 
@@ -148,11 +147,12 @@ public class CartService(AppDbContext db) : ICartService
         RoomTypeId = i.RoomTypeId,
         RoomTypeName = rt.Name,
         RoomTypeSlug = rt.Slug,
+        ImageUrl = rt.ImageUrls.Count > 0 ? rt.ImageUrls[0] : null,
         CheckIn = i.CheckIn,
         CheckOut = i.CheckOut,
         Nights = i.CheckOut.DayNumber - i.CheckIn.DayNumber,
         Guests = i.Guests,
         PricePerNight = i.PricePerNight,
-        TotalAmount = i.TotalAmount
+        Subtotal = i.TotalAmount
     };
 }

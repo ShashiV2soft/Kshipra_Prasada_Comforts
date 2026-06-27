@@ -38,7 +38,13 @@ public class WishlistService(AppDbContext db) : IWishlistService
 
     private static WishlistItemDto MapToDto(WishlistItem w) => new()
     {
-        Id = w.Id, RoomTypeId = w.RoomTypeId, RoomTypeName = w.RoomType.Name, RoomTypeSlug = w.RoomType.Slug,
-        PricePerNight = w.RoomType.PricePerNight, FirstImageUrl = w.RoomType.ImageUrls.FirstOrDefault(), AddedAt = w.CreatedAt
+        Id = w.Id,
+        RoomTypeId = w.RoomTypeId,
+        RoomTypeName = w.RoomType.Name,
+        RoomTypeSlug = w.RoomType.Slug,
+        PricePerNight = w.RoomType.PricePerNight,
+        MaxGuests = w.RoomType.MaxGuests,
+        ImageUrl = w.RoomType.ImageUrls.Count > 0 ? w.RoomType.ImageUrls[0] : null,
+        AddedAt = w.CreatedAt
     };
 }

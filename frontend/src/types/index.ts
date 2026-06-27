@@ -53,12 +53,10 @@ export interface Room {
 
 export interface CartItem {
   id: string
-  cartId: string
   roomTypeId: string
   roomTypeName: string
   roomTypeSlug: string
   pricePerNight: number
-  maxGuests: number
   imageUrl?: string
   checkIn: string
   checkOut: string
@@ -74,15 +72,12 @@ export interface Cart {
   discountAmount: number
   total: number
   couponCode?: string
-  couponDiscount?: number
 }
 
 export interface BookingItem {
   id: string
-  roomId: string
-  roomName: string
-  roomTypeId: string
   roomTypeName: string
+  roomName: string
   checkIn: string
   checkOut: string
   guests: number
@@ -94,22 +89,33 @@ export interface BookingItem {
 export interface Booking {
   id: string
   bookingNumber: string
-  userId: string
   status: BookingStatus
-  paymentStatus: PaymentStatus
-  items: BookingItem[]
+  paymentStatus: string
+  guestName: string
+  guestEmail: string
+  checkIn: string
+  checkOut: string
   subtotal: number
   discountAmount: number
   total: number
-  couponCode?: string
-  specialRequests?: string
-  guestName: string
-  guestEmail: string
-  guestPhone?: string
-  checkIn: string
-  checkOut: string
+  taxAmount: number
+  items: BookingItem[]
+  payment?: PaymentSummary
   createdAt: string
-  updatedAt: string
+  cancelledAt?: string
+  cancellationReason?: string
+}
+
+export interface PaymentSummary {
+  id: string
+  status: string
+  amountRupees: number
+  paymentMethod?: string
+  refund?: {
+    status: string
+    amountRupees: number
+    percentage: number
+  }
 }
 
 export type BookingStatus = 'Pending' | 'Confirmed' | 'CheckedIn' | 'CheckedOut' | 'Cancelled' | 'NoShow'
@@ -140,8 +146,9 @@ export interface WishlistItem {
   roomTypeName: string
   roomTypeSlug: string
   pricePerNight: number
-  imageUrls: string[]
   maxGuests: number
+  imageUrl?: string
+  addedAt: string
 }
 
 export interface Coupon {
@@ -205,12 +212,12 @@ export interface AdminBooking {
   guestName: string
   guestEmail: string
   status: BookingStatus
-  paymentStatus: PaymentStatus
+  paymentStatus: string
   total: number
+  itemCount: number
   checkIn: string
   checkOut: string
   createdAt: string
-  itemCount: number
 }
 
 export interface AuthTokens {
