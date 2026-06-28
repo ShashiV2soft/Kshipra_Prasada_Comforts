@@ -84,16 +84,26 @@ public class BookingService(AppDbContext db, IEmailService emailService) : IBook
 
     public async Task<BookingDto> CancelBookingAsync(Guid userId, Guid bookingId, CancelBookingDto dto)
     {
-        var booking = await db.Bookings.Include(b => b.Items).Include(b => b.History)
+        var booking = await db.Bookings.AsNoTracking()
             .FirstOrDefaultAsync(b => b.Id == bookingId && b.UserId == userId)
             ?? throw new KeyNotFoundException("Booking not found.");
         if (booking.Status is BookingStatus.Cancelled or BookingStatus.CheckedIn or BookingStatus.CheckedOut)
             throw new InvalidOperationException($"Cannot cancel a booking with status {booking.Status}.");
-        var from = booking.Status;
-        booking.Status = BookingStatus.Cancelled;
-        booking.CancellationReason = dto.Reason;
-        booking.CancelledAt = DateTime.UtcNow;
-        booking.History.Add(new BookingHistory { FromStatus = from, ToStatus = BookingStatus.Cancelled, ChangedBy = userId, Notes = dto.Reason ?? "Cancelled by user" });
+        var now = DateTime.UtcNow;
+        await db.Bookings.Where(b => b.Id == bookingId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(b => b.Status, BookingStatus.Cancelled)
+                .SetProperty(b => b.CancellationReason, dto.Reason)
+                .SetProperty(b => b.CancelledAt, now)
+                .SetProperty(b => b.UpdatedAt, now));
+        db.BookingHistories.Add(new BookingHistory
+        {
+            BookingId = bookingId,
+            FromStatus = booking.Status,
+            ToStatus = BookingStatus.Cancelled,
+            ChangedBy = userId,
+            Notes = dto.Reason ?? "Cancelled by user"
+        });
         await db.SaveChangesAsync();
         return await LoadBookingDtoAsync(bookingId);
     }
@@ -110,10 +120,22 @@ public class BookingService(AppDbContext db, IEmailService emailService) : IBook
 
     public async Task<BookingDto> AdminUpdateStatusAsync(Guid bookingId, Guid adminId, AdminUpdateStatusDto dto)
     {
-        var booking = await db.Bookings.FindAsync(bookingId) ?? throw new KeyNotFoundException("Booking not found.");
-        var from = booking.Status;
-        booking.Status = dto.Status;
-        booking.History.Add(new BookingHistory { FromStatus = from, ToStatus = dto.Status, ChangedBy = adminId, Notes = dto.Notes });
+        var booking = await db.Bookings.AsNoTracking()
+            .FirstOrDefaultAsync(b => b.Id == bookingId)
+            ?? throw new KeyNotFoundException("Booking not found.");
+        var now = DateTime.UtcNow;
+        await db.Bookings.Where(b => b.Id == bookingId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(b => b.Status, dto.Status)
+                .SetProperty(b => b.UpdatedAt, now));
+        db.BookingHistories.Add(new BookingHistory
+        {
+            BookingId = bookingId,
+            FromStatus = booking.Status,
+            ToStatus = dto.Status,
+            ChangedBy = adminId,
+            Notes = dto.Notes
+        });
         await db.SaveChangesAsync();
         return await LoadBookingDtoAsync(bookingId);
     }
@@ -141,6 +163,7 @@ public class BookingService(AppDbContext db, IEmailService emailService) : IBook
     private async Task<BookingDto> LoadBookingDtoAsync(Guid bookingId)
     {
         var b = await db.Bookings
+            .AsNoTracking()
             .Include(x => x.User)
             .Include(x => x.Items).ThenInclude(i => i.RoomType)
             .Include(x => x.Items).ThenInclude(i => i.Room)
@@ -169,8 +192,8 @@ public class BookingService(AppDbContext db, IEmailService emailService) : IBook
             Items = b.Items.Select(i => new BookingItemDto
             {
                 Id = i.Id,
-                RoomTypeName = i.RoomType.Name,
-                RoomName = i.Room.RoomName,
+                RoomTypeName = i.RoomType?.Name ?? string.Empty,
+                RoomName = i.Room?.RoomName ?? string.Empty,
                 CheckIn = i.CheckIn,
                 CheckOut = i.CheckOut,
                 Nights = i.Nights,

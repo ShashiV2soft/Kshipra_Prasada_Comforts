@@ -42,9 +42,9 @@ public class BookingsController(IBookingService bookings) : ControllerBase
     }
 
     [HttpPost("{id:guid}/cancel")]
-    public async Task<IActionResult> Cancel(Guid id, CancelBookingDto dto)
+    public async Task<IActionResult> Cancel(Guid id, [FromBody] CancelBookingDto dto)
     {
-        var result = await bookings.CancelBookingAsync(User.GetUserId(), id, dto);
+        var result = await bookings.CancelBookingAsync(User.GetUserId(), id, dto ?? new CancelBookingDto());
         return Ok(ApiResponse<BookingDto>.Ok(result));
     }
 

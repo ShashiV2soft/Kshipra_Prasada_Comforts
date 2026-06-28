@@ -81,7 +81,7 @@ export default function Wishlist() {
                         <button
                           onClick={() => removeMutation.mutate(item.roomTypeId)}
                           disabled={removeMutation.isPending}
-                          className="flex items-center gap-1 text-red-500 hover:text-red-700 text-sm font-medium transition-colors disabled:opacity-50"
+                          className="flex items-center gap-1 text-red-500 hover:text-red-700 text-sm font-medium transition-colors disabled:opacity-50 border border-red-400 hover:border-red-600 rounded px-2 py-1"
                           title="Remove from wishlist"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

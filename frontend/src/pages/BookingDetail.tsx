@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
@@ -12,6 +13,8 @@ export default function BookingDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const qc = useQueryClient()
+  const [showCancelModal, setShowCancelModal] = useState(false)
+  const [cancelReason, setCancelReason] = useState('')
 
   const { data: booking, isLoading } = useQuery({
     queryKey: ['booking', id],
@@ -48,6 +51,22 @@ export default function BookingDetail() {
     },
     onError: (e: any) => toast.error(e.response?.data?.error?.message ?? 'Payment failed'),
   })
+
+  function openCancelModal() {
+    setCancelReason('')
+    setShowCancelModal(true)
+  }
+
+  function closeCancelModal() {
+    setShowCancelModal(false)
+    setCancelReason('')
+  }
+
+  function confirmCancel() {
+    cancelMutation.mutate(cancelReason.trim() || 'Guest requested')
+    setShowCancelModal(false)
+    setCancelReason('')
+  }
 
   if (isLoading) return <div className="min-h-screen bg-gray-50"><Navbar /><div className="flex justify-center items-center h-64 text-gray-400">Loading...</div></div>
   if (!booking) return <div className="min-h-screen bg-gray-50"><Navbar /><div className="flex justify-center items-center h-64 text-gray-400">Booking not found.</div></div>
@@ -101,8 +120,7 @@ export default function BookingDetail() {
               </button>
             )}
             {['Pending', 'Confirmed'].includes(booking.status) && (
-              <button onClick={() => { if (confirm('Cancel this booking?')) cancelMutation.mutate('Guest requested') }}
-                disabled={cancelMutation.isPending}
+              <button onClick={openCancelModal} disabled={cancelMutation.isPending}
                 className="flex-1 border border-red-300 text-red-600 py-2.5 rounded-lg font-medium hover:bg-red-50 transition-colors disabled:opacity-50">
                 Cancel Booking
               </button>
@@ -110,6 +128,50 @@ export default function BookingDetail() {
           </div>
         </div>
       </div>
+
+      {showCancelModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
+          <div className="bg-white rounded-xl shadow-xl p-6 w-full max-w-md">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-gray-800">Cancel Booking</h2>
+                <p className="text-sm text-gray-500">This action cannot be undone.</p>
+              </div>
+            </div>
+
+            <p className="text-sm text-gray-600 mb-3">Please provide a reason for cancelling <span className="font-semibold">{booking.bookingNumber}</span>:</p>
+
+            <textarea
+              value={cancelReason}
+              onChange={e => setCancelReason(e.target.value)}
+              placeholder="Enter cancellation reason (required)..."
+              rows={3}
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300 resize-none mb-4"
+            />
+
+            <div className="flex gap-3">
+              <button
+                onClick={closeCancelModal}
+                className="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+              >
+                Go Back
+              </button>
+              <button
+                onClick={confirmCancel}
+                disabled={!cancelReason.trim() || cancelMutation.isPending}
+                className="flex-1 bg-red-500 text-white py-2.5 rounded-lg font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
+              >
+                {cancelMutation.isPending ? 'Cancelling...' : 'Confirm Cancellation'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
