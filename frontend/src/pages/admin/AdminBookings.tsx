@@ -44,6 +44,7 @@ export default function AdminBookings() {
         <div className="text-center py-16 text-gray-400">No bookings found.</div>
       ) : (
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
@@ -78,6 +79,7 @@ export default function AdminBookings() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

@@ -86,7 +86,7 @@ export default function BookingDetail() {
             <BookingStatusBadge status={booking.status} />
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 text-sm">
             <div><span className="text-gray-400">Check-in</span><p className="font-medium">{booking.checkIn}</p></div>
             <div><span className="text-gray-400">Check-out</span><p className="font-medium">{booking.checkOut}</p></div>
             <div><span className="text-gray-400">Guest</span><p className="font-medium">{booking.guestName}</p></div>
