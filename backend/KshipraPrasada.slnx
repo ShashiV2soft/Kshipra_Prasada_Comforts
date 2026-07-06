@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KshipraPrasada.API/KshipraPrasada.API.csproj" />
+    <Project Path="src/KshipraPrasada.Application/KshipraPrasada.Application.csproj" />
+    <Project Path="src/KshipraPrasada.Domain/KshipraPrasada.Domain.csproj" />
+    <Project Path="src/KshipraPrasada.Infrastructure/KshipraPrasada.Infrastructure.csproj" />
+  </Folder>
+</Solution>

@@ -35,7 +35,7 @@ export default function BookingDetail() {
         amount: order.amount,
         currency: order.currency,
         order_id: order.orderId,
-        name: 'Lodging Service',
+        name: 'Kshipra Prasada comforts',
         description: `Booking ${booking?.bookingNumber}`,
         handler: async (response: any) => {
           try {

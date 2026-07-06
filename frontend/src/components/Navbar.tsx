@@ -48,7 +48,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2" onClick={closeMobile}>
             <span className="text-[#c9a84c] text-4xl">🏨</span>
-            <span className="font-bold text-lg tracking-wide">Lodging Service</span>
+            <span className="font-bold text-lg tracking-wide">Kshipra Prasada comforts</span>
           </Link>
 
           {/* Desktop nav */}

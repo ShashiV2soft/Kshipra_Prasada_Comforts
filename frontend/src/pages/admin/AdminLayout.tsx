@@ -43,7 +43,7 @@ export default function AdminLayout() {
         <div className="p-6 border-b border-blue-800 flex items-center justify-between">
           <div>
             <div className="text-[#c9a84c] text-2xl mb-1">🏨</div>
-            <div className="font-bold text-lg">Lodging Service</div>
+            <div className="font-bold text-lg">Kshipra Prasada comforts</div>
             <div className="text-blue-300 text-xs mt-0.5">Admin Portal</div>
           </div>
           {/* Close button (mobile only) */}

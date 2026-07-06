@@ -72,7 +72,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="bg-[#1a3557] text-white py-8">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-blue-200 text-sm">© {new Date().getFullYear()} Lodging Service. All rights reserved.</p>
+          <p className="text-blue-200 text-sm">© {new Date().getFullYear()} Kshipra Prasada comforts. All rights reserved.</p>
         </div>
       </footer>
     </div>

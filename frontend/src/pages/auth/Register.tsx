@@ -40,7 +40,7 @@ export default function Register() {
         <div className="text-center mb-8">
           <div className="text-4xl mb-2">🏨</div>
           <h1 className="text-2xl font-bold text-[#1a3557]">Create Account</h1>
-          <p className="text-gray-400 text-sm mt-1">Join Lodging Service today</p>
+          <p className="text-gray-400 text-sm mt-1">Join Kshipra Prasada comforts today</p>
         </div>
 
         <form onSubmit={handleSubmit(d => mutation.mutate(d))} className="space-y-4">

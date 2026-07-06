@@ -1,4 +1,4 @@
-# Lodging Service — Online Hotel Booking System
+# Kshipra Prasada comforts — Online Hotel Booking System
 
 A full-stack hotel booking application built with ASP.NET Core 10 + React 19.
 
@@ -13,7 +13,7 @@ A full-stack hotel booking application built with ASP.NET Core 10 + React 19.
 
 ## Default Admin Credentials
 
-- Email: `admin@lodgingservice.com`
+- Email: `admin@kshipraprasada.com`
 - Password: `Admin@2026!`
 
 ## Quick Start
@@ -30,8 +30,8 @@ Edit `.env` with your database connection, JWT secret, Razorpay keys, and SMTP c
 ```bash
 cd backend
 dotnet restore
-# Set DATABASE_URL in environment or .env at backend/src/LodgingService.API/
-dotnet run --project src/LodgingService.API
+# Set DATABASE_URL in environment or .env at backend/src/KshipraPrasada.API/
+dotnet run --project src/KshipraPrasada.API
 ```
 
 The API starts at `http://localhost:5000`. It auto-migrates and seeds the database on first run.
@@ -97,9 +97,9 @@ cp .env.example .env
 
 # 2. Backend (needs PostgreSQL running + .env loaded)
 cd backend
-dotnet run --project src/LodgingService.API
+dotnet run --project src/KshipraPrasada.API
 
 # 3. Frontend (separate terminal)
 cd frontend
 npm install && npm run dev
-Admin login: admin@lodgingservice.com / Admin@2026!
+Admin login: admin@kshipraprasada.com / Admin@2026!
